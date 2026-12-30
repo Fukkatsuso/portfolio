@@ -1,0 +1,29 @@
+name: Verify lockfile
+
+on:
+  pull_request:
+    branches:
+      - master
+  push:
+    branches:
+      - master
+    paths:
+      - ".github/workflows/**"
+
+permissions: {}
+
+jobs:
+  # actions.lockがworkflowと一致し、固定したコミットが上流で有効かを検証する
+  # uses: を変更したら `gh actions-lock` を実行してactions.lockを更新すること
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: github/gh-actions-lock@verify/v0.5.1
