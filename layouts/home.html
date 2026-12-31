@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <base target="_blank">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>{{ .Title }}</title>
+  <meta name="description" content="{{ .Description }}">
+  <meta name="theme-color" content="#0e1b2c">
+  <link rel="canonical" href="{{ .Permalink }}">
+  <link rel="icon" type="image/svg+xml" href="{{ "favicon.svg" | relURL }}">
+  {{- with resources.Get "css/main.css" | minify | fingerprint }}
+  <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
+  {{- end }}
+  {{ partial "opengraph.html" . }}
+  {{- if hugo.IsProduction }}
+  {{ partial "google_analytics.html" . }}
+  {{- end }}
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <svg class="sprout" viewBox="0 0 9 8" shape-rendering="crispEdges" role="img" aria-label="復活草アイコン"><path fill="#8BD17C" d="M6 0h1v1h-1zM7 0h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM2 3h1v1h-1zM5 3h1v1h-1zM3 4h1v1h-1z"/><path fill="#6CB862" d="M8 1h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1z"/><path fill="#5FAE5A" d="M4 3h1v1h-1zM4 4h1v1h-1zM4 5h1v1h-1zM4 6h1v1h-1zM4 7h1v1h-1z"/><path fill="#5DB2EE" d="M6 7h1v1h-1zM7 7h1v1h-1z"/></svg>
+    <div>
+      <h1><span lang="ja-Latn">Tatsuki <br>Mutsuro</span> <span class="ja">無津呂 樹</span></h1>
+      <p class="lead">{{ .Description }}</p>
+      <nav aria-label="リンク">
+        <ul>
+          {{- range .Params.links }}
+          <li><a href="{{ .url }}">{{ .name }}</a></li>
+          {{- end }}
+        </ul>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  {{- /* Markdownの本文を ## ごとに section、### ごとに item で囲む */}}
+  {{- /* 「600 チーム」「ベスト 4」のような数字と日本語の間では改行させない。「/」は行末に残す */}}
+  {{- $content := .Content | replaceRE `(\d) ([ぁ-んァ-ヶー一-龠])` "$1&nbsp;$2" | replaceRE `([ぁ-んァ-ヶー一-龠]) (\d)` "$1&nbsp;$2" | replaceRE ` / ` "&nbsp;/ " }}
+  {{- /* 「記事」「動画」のような短いリンクは途中で改行させない */}}
+  {{- $content = $content | replaceRE `<a (href="[^"]*">[^<]{1,6}</a>)` `<a class="short" $1` }}
+  {{- range after 1 (split $content "<h2") }}
+  {{- $section := split . "</h2>" }}
+  {{- $items := split (index $section 1) "<h3" }}
+  <section>
+    {{ printf "<h2%s</h2>" (index $section 0) | safeHTML }}
+    <div class="body">
+      {{- index $items 0 | safeHTML }}
+      {{- range after 1 $items }}
+      <div class="item">{{ printf "<h3%s" . | safeHTML }}</div>
+      {{- end }}
+    </div>
+  </section>
+  {{- end }}
+</main>
+</body>
+</html>

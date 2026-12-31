@@ -7,12 +7,14 @@ on:
     paths-ignore:
       - ".gitignore"
       - ".github/dependabot.yml"
-      - "docker-compose.yml"
-      - "Dockerfile*"
       - "README.md"
   pull_request:
     branches:
       - master
+  # 「最近書いたブログ」を毎週更新する（GitHub Actions の混雑を避けるため、キリの悪い時間に実行する）
+  schedule:
+    - cron: "17 21 * * 0"
+  workflow_dispatch:
 
 # デフォルトは権限なし。必要な権限はjobごとに付与する
 permissions: {}
@@ -22,7 +24,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # npmパッケージのコードが動くjobには書き込み権限を渡さない
+  # ビルドするjobには書き込み権限を渡さない
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -34,27 +36,21 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Use Node.js
-        uses: actions/setup-node@v7.2.0
-        with:
-          node-version: 24
-          cache: npm
-
-      - run: npm ci --ignore-scripts
-
-      - run: npm run build
+      # コンテナからpublic/に書き込めるよう、runnerのユーザーで動かす
+      - name: Build
+        run: docker compose run --rm --user "$(id -u):$(id -g)" hugo build --minify --panicOnWarning --cacheDir /tmp/hugo
 
       - name: Upload build output
-        if: github.event_name == 'push'
+        if: github.ref == 'refs/heads/master'
         uses: actions/upload-artifact@v7.0.2
         with:
           name: site
-          path: docs
+          path: public
           if-no-files-found: error
           retention-days: 1
 
   deploy:
-    if: github.event_name == 'push'
+    if: github.ref == 'refs/heads/master'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -66,11 +62,11 @@ jobs:
         uses: actions/download-artifact@v8.0.2
         with:
           name: site
-          path: docs
+          path: public
 
       - name: Deploy
         uses: peaceiris/actions-gh-pages@v4.1.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_branch: gh-pages
-          publish_dir: docs
+          publish_dir: public

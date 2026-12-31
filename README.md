@@ -2,38 +2,26 @@
 
 [![Deploy](https://github.com/Fukkatsuso/portfolio/workflows/Deploy/badge.svg)](https://github.com/Fukkatsuso/portfolio/actions?query=workflow%3ADeploy)
 
-GitHub PagesでホスティングしているVue.js製のポートフォリオサイト
+[Hugo](https://gohugo.io/) 製のポートフォリオサイト。
+GitHub Pages で公開している。
 
-## Project setup
-
-```sh
-docker compose build
-```
-
-## Compiles and hot-reloads for development
+## ローカル立ち上げ
 
 ```sh
 docker compose up
 ```
 
-## Compiles and minifies for production
+http://localhost:1313/portfolio/ を開く。
 
-```sh
-docker compose run --rm web npm run build
-```
+## 公開する
 
-## Run your tests
+master にマージすると GitHub Actions の deploy workflow が走る。
 
-```sh
-docker compose run --rm web npm run test
-```
+それとは別に、ブログの新着を反映するために週 1 回 deploy workflow が走っている。
 
-## Lints and fixes files
+## コンテンツの更新
 
-```sh
-docker compose run --rm web npm run lint
-```
+本文は [content/_index.md](content/_index.md) の 1 枚。
+経歴と実績は、新しいものを上に足す。
 
-## Deploy to GitHub Pages
-
-only have to do is `git push origin {branch}`!
+「最近書いたブログ」は、ビルド時に[ブログ](https://blog.fukkatsuso.com/)の RSS から自動で入る。

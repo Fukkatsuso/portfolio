@@ -1,9 +1,9 @@
 services:
-  web:
-    build: .
+  hugo:
+    # GitHub Actionsでも同じイメージでビルドする
+    image: ghcr.io/gohugoio/hugo:v0.173.2@sha256:0529a63bdeefc210bf91fda7beb9db9a9a98bb385e3453b3e3936b6b33a992e1
+    command: server --bind 0.0.0.0 --renderToMemory
     volumes:
-      - .:/app
-      - /app/node_modules
+      - .:/project
     ports:
-      - 8080:8080
-    command: "npm run serve"
+      - 127.0.0.1:1313:1313
