@@ -1,0 +1,21 @@
+{{- /* ブログのRSSから最新3件を載せる。取得できなければビルドを失敗させ、公開中のページを残す */ -}}
+{{- $url := "https://blog.fukkatsuso.com/posts/index.xml" -}}
+{{- $posts := slice -}}
+{{- with try (resources.GetRemote $url) -}}
+  {{- with .Err -}}
+    {{- errorf "ブログのRSSを取得できません: %s" . -}}
+  {{- else with .Value -}}
+    {{- range (transform.Unmarshal .).channel.item -}}
+      {{- $posts = $posts | append (dict "title" .title "link" .link "date" (time.AsTime .pubDate)) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if lt (len $posts) 3 -}}
+  {{- errorf "ブログの記事が3件そろいません: %s" $url -}}
+{{- end -}}
+<dl>
+{{- range first 3 (sort $posts "date" "desc") }}
+  <dt>{{ .date.Format "2006-01-02" }}</dt>
+  <dd><a href="{{ .link }}">{{ .title }}</a></dd>
+{{- end }}
+</dl>

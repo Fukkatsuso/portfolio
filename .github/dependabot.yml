@@ -1,7 +1,7 @@
 version: 2
 
 updates:
-  - package-ecosystem: npm
+  - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
@@ -9,38 +9,15 @@ updates:
     # 公開直後の悪性パッケージを避ける（セキュリティ更新には適用されない）
     cooldown:
       default-days: 7
-    ignore:
-      - dependency-name: "*"
-        update-types:
-          - version-update:semver-major
-    groups:
-      npm-version:
-        applies-to: version-updates
-        patterns: ["*"]
-      npm-security:
-        applies-to: security-updates
-        patterns: ["*"]
-
-  - package-ecosystem: github-actions
-    directory: /
-    schedule:
-      interval: monthly
-      timezone: Asia/Tokyo
-    cooldown:
-      default-days: 7
     groups:
       github-actions:
         patterns: ["*"]
 
-  - package-ecosystem: docker
+  # Hugoのイメージ
+  - package-ecosystem: docker-compose
     directory: /
     schedule:
       interval: monthly
       timezone: Asia/Tokyo
     cooldown:
       default-days: 7
-    ignore:
-      # Nodeのメジャー更新はdeploy.ymlと合わせて手動で行う
-      - dependency-name: node
-        update-types:
-          - version-update:semver-major

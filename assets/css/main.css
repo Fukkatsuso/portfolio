@@ -1,0 +1,103 @@
+/* ===== 変数 ===== */
+:root {
+  /* 色: 濃紺・無彩色 + 緑1色 */
+  --navy: #0e1b2c;
+  --on-navy: #f7f9f8;
+  --on-navy-sub: #b4bfcb;
+  --on-navy-accent: #8bd17c;
+  --bg: #f7f9f8;
+  --ink: #1b1b1b;
+  --ink-sub: #555;
+  --accent: #006c48;
+
+  /* 文字サイズ */
+  --fs-name: clamp(3.5rem, 2.2rem + 5vw, 6.25rem);
+  --fs-lead: clamp(1.1875rem, 1rem + 0.8vw, 1.625rem);
+  --fs-h2: 1.25rem;
+  --fs-h3: 1.125rem;
+  --fs-body: 1.0625rem;
+  --fs-small: 0.9375rem;
+
+  /* 余白 */
+  --page: 70rem;          /* 冒頭の幅 */
+  --text: 44rem;          /* 本文の最大幅 */
+  --edge: clamp(1.25rem, 5vw, 4rem);
+  --sp-hero: clamp(3rem, 8vw, 6.5rem);
+  --sp-section: clamp(2.25rem, 4.5vw, 3.5rem);
+  --sp-item: 1.5rem;
+
+  --cell: clamp(18px, 2.6vw, 34px);    /* アイコンの1ドット */
+}
+
+/* ===== 土台 ===== */
+*, *::before, *::after { box-sizing: border-box; }
+html { color-scheme: light; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", "BIZ UDPGothic", Meiryo, sans-serif;
+  font-size: var(--fs-body);
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+  line-break: strict;
+}
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+h3, p, li { text-wrap: pretty; word-break: auto-phrase; }   /* 対応ブラウザでは文節で改行 */
+.wrap { width: min(100% - var(--edge) * 2, var(--page)); margin-inline: auto; }
+a { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
+a:hover { text-decoration-thickness: 2px; }
+a:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 1px; }
+h2 { color: var(--accent); font-size: var(--fs-h2); font-weight: 700; line-height: 1.6; }
+h3 { font-size: var(--fs-h3); font-weight: 700; line-height: 1.6; }
+
+/* ===== 1. プロフィール ===== */
+.hero { background: var(--navy); color: var(--on-navy); }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2rem clamp(2rem, 6vw, 6rem); padding-block: var(--sp-hero); }
+.sprout { display: block; grid-column: 2; grid-row: 1; width: calc(var(--cell) * 9); height: calc(var(--cell) * 8); }
+h1 { font-size: var(--fs-name); font-weight: 700; line-height: 1.05; letter-spacing: -0.01em; }
+h1 .ja { display: block; margin-top: 1rem; color: var(--on-navy-sub); font-size: var(--fs-h2); font-weight: 400; letter-spacing: 0; line-height: 1.6; }
+.lead { max-width: 34em; margin-top: clamp(1.5rem, 3vw, 2.25rem); font-size: var(--fs-lead); line-height: 1.8; text-wrap: pretty; }
+.hero nav { margin-top: clamp(1rem, 2vw, 1.5rem); }
+.hero nav ul { display: flex; flex-wrap: wrap; gap: 0 2rem; }
+.hero nav a { display: inline-block; padding-block: 0.5rem; color: var(--on-navy-accent); }
+
+/* ===== 2. 本文: PCでは左に見出し、右に内容 ===== */
+main { padding-block: var(--sp-section) calc(var(--sp-section) * 1.5); }
+section + section { margin-top: var(--sp-section); }
+.body { max-width: var(--text); margin-top: 0.75rem; }
+.body ul { margin-top: 0.5rem; padding-left: 1.25em; list-style: disc; }
+.body li::marker { color: var(--accent); }
+.body li + li { margin-top: 0.25rem; }
+.short { white-space: nowrap; }
+
+/* 経歴: 緑の線1本が所属1つ。時期は所属名の上に出す */
+.career + .body .item { display: flex; flex-direction: column; padding-left: 1.25rem; border-left: 2px solid var(--accent); }
+.career + .body .item + .item { margin-top: 2rem; }
+.career + .body p { order: -1; color: var(--ink-sub); font-size: var(--fs-small); }
+.career + .body em { color: var(--ink-sub); font-size: var(--fs-small); font-style: normal; font-weight: 400; white-space: nowrap; }
+
+/* 実績とブログ: 年や日付と内容の2列 */
+dl { display: grid; grid-template-columns: 7rem minmax(0, 1fr); align-items: baseline; row-gap: 0.5rem; margin: 0; }
+dt { color: var(--ink-sub); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
+dd { margin: 0; text-wrap: pretty; word-break: auto-phrase; }
+.works + .body dl { grid-template-columns: 4rem minmax(0, 1fr); }
+.works + .body dd { word-break: keep-all; }
+
+/* 技術と趣味: 「/」区切り。区切りは行末に残す */
+.inline + .body ul { display: flex; flex-wrap: wrap; gap: 0 0.4em; margin: 0; padding: 0; list-style: none; }
+.inline + .body li { margin: 0; }
+.inline + .body li:not(:last-child)::after { content: " /"; color: var(--ink-sub); }
+
+/* ===== 画面幅による調整 ===== */
+@media (max-width: 640px) {
+  .hero .wrap { grid-template-columns: minmax(0, 1fr); }
+  .sprout { grid-column: 1; }
+  .blog + .body dl { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
+  .blog + .body dd + dt { margin-top: 0.75rem; }
+}
+@media (min-width: 900px) {
+  section { display: grid; grid-template-columns: 15rem minmax(0, 1fr); }
+  .body { margin-top: 0; }
+}

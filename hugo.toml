@@ -1,0 +1,9 @@
+baseURL = "https://fukkatsuso.github.io/portfolio/"
+locale = "ja"
+defaultContentLanguage = "ja"
+title = "Tatsuki Mutsuro"
+timeZone = "Asia/Tokyo"
+disableKinds = ["taxonomy", "term", "rss", "sitemap", "404"]
+
+[services.googleAnalytics]
+id = "G-9T8JG2E4FP"
